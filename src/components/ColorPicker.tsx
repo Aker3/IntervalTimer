@@ -18,7 +18,7 @@ export function ColorPicker(props: ColorPickerProps): JSX.Element {
   onCleanup(() => document.removeEventListener('mousedown', onDocClick))
 
   return (
-    <div ref={root} class="relative shrink-0">
+    <div ref={root} class="relative flex shrink-0">
       <button
         type="button"
         aria-label="Choose color"

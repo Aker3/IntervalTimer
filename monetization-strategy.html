@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estrategia de Monetización - Interval Timer App (Fitness & Productivity)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --accent: #f97316;
+            --accent-glow: rgba(249, 115, 22, 0.25);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+            --info: #3b82f6;
+            --purple: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 4rem 2rem 3rem 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--accent);
+            padding: 0.5rem 1.25rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        h1 {
+            font-size: 2.75rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #ffffff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        section {
+            margin-bottom: 4rem;
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #fff;
+            border-left: 5px solid var(--accent);
+            padding-left: 1rem;
+        }
+
+        p.section-intro {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 1.05rem;
+        }
+
+        /* Grid layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .card h3 {
+            font-size: 1.35rem;
+            margin-bottom: 0.75rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tag {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tag.highlight {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        /* Table styles */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: rgba(15, 23, 42, 0.6);
+            color: #fff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Competitor Case Studies */
+        .competitor-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .competitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .competitor-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .competitor-model {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--info);
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Metric badge */
+        .metrics-box {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .metric-item span {
+            display: block;
+        }
+
+        .metric-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Conclusion / Roadmap */
+        .roadmap-step {
+            display: flex;
+            gap: 1.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 1.75rem;
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            align-items: flex-start;
+        }
+
+        .roadmap-number {
+            background: var(--accent);
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .roadmap-content h4 {
+            font-size: 1.15rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .roadmap-content p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            background: var(--bg-secondary);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            header { padding: 3rem 1rem 2rem 1rem; }
+            .container { padding: 2rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="badge">Análisis Estratégico de Monetización</div>
+        <h1>Interval Timer App</h1>
+        <p>Investigación profunda, casos de éxito, modelos de ingresos escalables y hoja de ruta comercial para maximizar el potencial de la aplicación en los sectores de Fitness y Productividad.</p>
+    </header>
+
+    <div class="container">
+
+        <!-- 1. INTRODUCCIÓN Y DIAGNÓSTICO -->
+        <section>
+            <h2>1. Contexto y Propuesta de Valor</h2>
+            <p class="section-intro">Las aplicaciones de temporizadores de intervalos (Interval Timers) operan en un mercado altamente demandado pero saturado. Para monetizar con éxito sin perder base de usuarios, es vital ofrecer una experiencia base excepcional (freemium) y bloquear características de alto valor orientadas a usuarios avanzados, entrenadores y profesionales de la productividad.</p>
+            
+            <div class="grid-3">
+                <div class="card">
+                    <div>
+                        <h3>💪 Nicho Fitness / CrossFit</h3>
+                        <p>Atletas, practicantes de HIIT, Tabata, EMOM y AMRAP que buscan precisión milimétrica, voces motivacionales, notificaciones en segundo plano y sincronización con smartwatches.</p>
+                    </div>
+                    <div class="tag-list">
+                        <span class="tag highlight">Alta retención</span>
+                        <span class="tag">Disposición a pagar</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <h3>⚡ Nicho Productividad / Pomodoro</h3>
+                        <p>Estudiantes, profesionales y programadores que utilizan técnicas de gestión del tiempo (Pomodoro, Time Blocking) para evitar distracciones y medir bloques de trabajo.</p>
+                    </div>
+                    <div class="tag-list">
+                        <span class="tag highlight">Uso diario</span>
+                        <span class="tag">B2B potencial</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <h3>🏋️ Entrenadores & Coaches</h3>
+                        <p>Profesionales que necesitan crear rutinas personalizadas, compartirlas con clientes de forma remota y gestionar múltiples temporizadores profesionales en clases grupales.</p>
+                    </div>
+                    <div class="tag-list">
+                        <span class="tag highlight">Alto LTV / Suscripción</span>
+                        <span class="tag">B2B/B2C</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. CASOS DE ÉXITO CONTRASTADOS -->
+        <section>
+            <h2>2. Investigación de Casos de Éxito Similares</h2>
+            <p class="section-intro">Analizamos cómo competidores directos e indirectos han resuelto la monetización con éxito en el ecosistema móvil y web actual.</p>
+            
+            <div class="grid-2">
+                <!-- Caso 1: Seconds Timer -->
+                <div class="competitor-card">
+                    <div class="competitor-header">
+                        <span class="competitor-name">Seconds (Interval Timer)</span>
+                        <span class="competitor-model">Freemium + Suscripción Anual</span>
+                    </div>
+                    <p>El referente indiscutible en temporizadores de intervalos para fitness. Permite crear temporizadores básicos gratis, pero restringe la exportación, sincronización en nube y temporizadores avanzados detrás de un pago único o suscripción.</p>
+                    <div class="metrics-box">
+                        <div class="metric-item">
+                            <span class="metric-label">Modelo Principal</span>
+                            <span class="metric-value">Upgrade Pro ($9.99/año o $29.99 lifetime)</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Clave de Éxito</span>
+                            <span class="metric-value">Transición natural de gratuito a profesional sin anuncios molestos.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Caso 2: Focus To-Do -->
+                <div class="competitor-card">
+                    <div class="competitor-header">
+                        <span class="competitor-name">Focus To-Do (Pomodoro & Tasks)</span>
+                        <span class="competitor-model">Freemium + Compra Única + Anuncios</span>
+                    </div>
+                    <p>Combina temporizador de productividad con listas de tareas. Monetiza mediante anuncios en la versión gratuita para usuarios casuales y una versión Premium vitalicia que elimina publicidad y desbloquea estadísticas avanzadas.</p>
+                    <div class="metrics-box">
+                        <div class="metric-item">
+                            <span class="metric-label">Modelo Principal</span>
+                            <span class="metric-value">Freemium con Ad-Removal ($3.99 - $11.99)</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Clave de Éxito</span>
+                            <span class="metric-value">Utilidad dual: Temporizador + Gestor de Tareas.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Caso 3: SmartWOD Timer -->
+                <div class="competitor-card">
+                    <div class="competitor-header">
+                        <span class="competitor-name">SmartWOD Timer</span>
+                        <span class="competitor-model">Anuncios no intrusivos + Versión sin publi</span>
+                    </div>
+                    <p>Enfocado puramente en CrossFit (Tabata, AMRAP, EMOM, For Time). Interfaz muy pulida y minimalista. Monetiza con banners sutiles en la versión gratuita y un pago único muy económico para eliminar anuncios y añadir guardado de entrenamientos.</p>
+                    <div class="metrics-box">
+                        <div class="metric-item">
+                            <span class="metric-label">Modelo Principal</span>
+                            <span class="metric-value">Pago único para quitar anuncios ($2.99)</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Clave de Éxito</span>
+                            <span class="metric-value">Simplicidad extrema y velocidad de carga instantánea.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Caso 4: Forest App -->
+                <div class="competitor-card">
+                    <div class="competitor-header">
+                        <span class="competitor-name">Forest: Stay Focused</span>
+                        <span class="competitor-model">Pago Frontal (Paid App) + In-App Purchases</span>
+                    </div>
+                    <p>Gamificación extrema de temporizadores de concentración plantando árboles virtuales. Demuestra que si el valor emocional y visual es alto, los usuarios están dispuestos a pagar por adelantado o por complementos estéticos.</p>
+                    <div class="metrics-box">
+                        <div class="metric-item">
+                            <span class="metric-label">Modelo Principal</span>
+                            <span class="metric-value">Compra inicial de descarga ($3.99) + Moneda virtual</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Clave de Éxito</span>
+                            <span class="metric-value">Impacto visual, emocional y plantación real de árboles.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. OPCIONES DE MONETIZACIÓN CANDIDATAS -->
+        <section>
+            <h2>3. Candidatas de Monetización Evaluadas</h2>
+            <p class="section-intro">Comparativa detallada de los modelos evaluados para seleccionar los más viables en términos de facilidad de implementación y escalabilidad a largo plazo.</p>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Modelo</th>
+                            <th>Descripción</th>
+                            <th>Facilidad de Inicio</th>
+                            <th>Escalabilidad</th>
+                            <th>Ideal para...</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Freemium con Suscripción (SaaS)</strong></td>
+                            <td>App base gratis. Funciones avanzadas (nube, plantillas infinitas, estadísticas) mediante suscripción mensual/anual.</td>
+                            <td><span class="tag">Media</span></td>
+                            <td><span class="tag highlight">Muy Alta (MRR predecible)</span></td>
+                            <td>Usuarios pro, entrenadores y uso intensivo.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pago Único (Lifetime Unlock)</strong></td>
+                            <td>Desbloquear toda la app para siempre con un único pago (ej. $6.99 - $14.99). Opcional eliminar anuncios.</td>
+                            <td><span class="tag highlight">Muy Fácil</span></td>
+                            <td><span class="tag">Media (Depende de adquisición constante)</span></td>
+                            <td>Usuarios reacios a suscripciones recurrentes.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Publicidad No Intrusiva + Remove Ads</strong></td>
+                            <td>Banners o anuncios rewarded (ver anuncio para desbloquear audio exclusivo / guardar historial). Opción de pago para quitarlos.</td>
+                            <td><span class="tag highlight">Muy Fácil</span></td>
+                            <td><span class="tag">Media-Alta (Requiere volumen masivo)</span></td>
+                            <td>Usuarios casuales de uso esporádico.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>B2B / Licencias para Gimnasios & Coaches</strong></td>
+                            <td>Panel para que entrenadores creen rutinas y las envíen a sus alumnos. Suscripción por número de atletas gestionados.</td>
+                            <td><span class="tag">Difícil</span></td>
+                            <td><span class="tag highlight">Muy Alta (Alto LTV por cuenta)</span></td>
+                            <td>Monetización B2B de alto valor.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. ESTRATEGIA RECOMENDADA (LA MEJOR COMBINACIÓN) -->
+        <section>
+            <h2>4. Estrategia Híbrida Recomendada (La Elección Ganadora)</h2>
+            <p class="section-intro">Para cumplir con los requisitos de <strong>facilidad de implementación inicial</strong> y <strong>alta escalabilidad</strong>, proponemos implementar un modelo híbrido en fases:</p>
+            
+            <div class="grid-3">
+                <div class="card" style="border-color: var(--accent);">
+                    <h3>Fase 1: Freemium + Pago Único / Anuncios</h3>
+                    <p>Lanzamiento rápido. App gratuita con temporizadores ilimitados locales. Anuncios mínimos o opción de pago único económico ($4.99) para eliminar publicidad y desbloquear temas visuales personalizados.</p>
+                    <div class="tag-list">
+                        <span class="tag highlight">Implementación en días</span>
+                        <span class="tag">Revenue inmediato</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Fase 2: Suscripción Cloud Pro</h3>
+                    <p>Introducción de la cuenta de usuario con sincronización en la nube entre dispositivos (móvil, tablet, web), almacenamiento ilimitado de historiales de entrenamiento y estadísticas avanzadas de rendimiento.</p>
+                    <div class="tag-list">
+                        <span class="tag">Suscripción $1.99/mes o $11.99/año</span>
+                        <span class="tag highlight">Escalable</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Fase 3: Módulo Coach / Gimnasios (B2B)</h3>
+                    <p>Panel web para entrenadores personales donde pueden diseñar plantillas de intervalos y distribuirlas directamente a las apps de sus clientes mediante un modelo de tarifa por entrenador.</p>
+                    <div class="tag-list">
+                        <span class="tag">Alto valor por cliente</span>
+                        <span class="tag highlight">LTV Máximo</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. HOJA DE RUTA Y PLAN DE ACCIÓN -->
+        <section>
+            <h2>5. Hoja de Ruta de Implementación</h2>
+            <p class="section-intro">Pasos concretos para llevar esta estrategia del papel al código y empezar a monetizar eficientemente.</p>
+            
+            <div class="roadmap-step">
+                <div class="roadmap-number">1</div>
+                <div class="roadmap-content">
+                    <h4>Paso 1: Integración de SDK de Pagos (RevenueCat / Stripe)</h4>
+                    <p>Configurar <strong>RevenueCat</strong> para gestionar compras in-app en iOS y Android de forma unificada, reduciendo el esfuerzo técnico inicial al mínimo. Para versión web, integrar Stripe Checkout.</p>
+                </div>
+            </div>
+
+            <div class="roadmap-step">
+                <div class="roadmap-number">2</div>
+                <div class="roadmap-content">
+                    <h4>Paso 2: Definición Clara del Paywall (Muro de Pago Suave)</h4>
+                    <p>Identificar qué funciones se quedan libres (temporizador básico con 3 fases, guardado local de hasta 3 presets) y cuáles pasan a PRO (historial completo ilimitado, temas de color personalizados, voces personalizadas y sincronización cloud).</p>
+                </div>
+            </div>
+
+            <div class="roadmap-step">
+                <div class="roadmap-number">3</div>
+                <div class="roadmap-content">
+                    <h4>Paso 3: Optimización del Embudo de Conversión (AARRR)</h4>
+                    <p>Asegurar que el paywall aparezca en momentos de alto valor percibido (por ejemplo, cuando el usuario intenta guardar su cuarto preset o ver sus estadísticas mensuales de entrenamiento).</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Interval Timer App Strategy. Diseñado para garantizar escalabilidad, rentabilidad y excelente experiencia de usuario.</p>
+    </footer>
+
+</body>
+</html>
